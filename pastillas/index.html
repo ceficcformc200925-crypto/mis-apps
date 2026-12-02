@@ -3,14 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Control de Pastillas</title>
+  <title>Control de Pastillas con Alarma</title>
   <style>
     body { font-family: Arial, sans-serif; background: #f0f4f8; margin: 0; padding: 20px; display: flex; justify-content: center; }
     .app { background: white; width: 100%; max-width: 400px; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
     h2 { color: #1e3a8a; text-align: center; margin-top: 0; }
+    .reloj { text-align: center; font-size: 24px; font-weight: bold; color: #0f172a; background: #e2e8f0; padding: 10px; border-radius: 10px; margin-bottom: 12px; }
     input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 16px; }
     button { background: #2563eb; color: white; border: none; font-weight: bold; cursor: pointer; }
     button:hover { background: #1d4ed8; }
+    .btn-test { background: #10b981; margin-bottom: 12px; }
     .item { background: #eff6ff; padding: 12px; border-radius: 8px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
     .del { background: #ef4444; width: auto; padding: 6px 12px; margin: 0; font-size: 14px; }
   </style>
@@ -18,6 +20,8 @@
 <body>
   <div class="app">
     <h2>💊 Recordatorio de Pastillas</h2>
+    <div class="reloj" id="relojActual">--:--:--</div>
+    <button class="btn-test" onclick="sonarAlarma('Prueba de sonido')">🔔 Probar Sonido (Activar Audio)</button>
     <input type="text" id="med" placeholder="Nombre del medicamento">
     <input type="time" id="hora">
     <button onclick="agregar()">+ Agregar Recordatorio</button>
@@ -25,6 +29,23 @@
   </div>
   <script>
     let datos = JSON.parse(localStorage.getItem('pastillas') || '[]');
+    let yaSono = {};
+
+    function sonarAlarma(nombre) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        for (let i = 0; i < 4; i++) {
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime + i * 0.4);
+          osc.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.4);
+          osc.stop(ctx.currentTime + i * 0.4 + 0.25);
+        }
+      } catch (e) {}
+      setTimeout(() => alert('⏰ ¡HORA DE TU MEDICAMENTO!: ' + nombre), 200);
+    }
+
     function mostrar() {
       const lista = document.getElementById('lista');
       lista.innerHTML = '';
@@ -32,6 +53,7 @@
         lista.innerHTML += `<div class="item"><div><strong>${p.med}</strong><br><small>⏰ ${p.hora}</small></div><button class="del" onclick="borrar(${i})">Listo</button></div>`;
       });
     }
+
     function agregar() {
       const med = document.getElementById('med').value;
       const hora = document.getElementById('hora').value;
@@ -41,11 +63,30 @@
       document.getElementById('med').value = '';
       mostrar();
     }
+
     function borrar(i) {
       datos.splice(i, 1);
       localStorage.setItem('pastillas', JSON.stringify(datos));
       mostrar();
     }
+
+    setInterval(() => {
+      const ahora = new Date();
+      const hh = String(ahora.getHours()).padStart(2, '0');
+      const mm = String(ahora.getMinutes()).padStart(2, '0');
+      const ss = String(ahora.getSeconds()).padStart(2, '0');
+      const horaActual = `${hh}:${mm}`;
+      document.getElementById('relojActual').innerText = `🕒 ${hh}:${mm}:${ss}`;
+
+      datos.forEach((p, idx) => {
+        const clave = `${idx}-${horaActual}`;
+        if (p.hora === horaActual && !yaSono[clave]) {
+          yaSono[clave] = true;
+          sonarAlarma(p.med);
+        }
+      });
+    }, 1000);
+
     mostrar();
   </script>
 </body>
