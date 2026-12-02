@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Pastillas</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f4f8; margin: 0; padding: 20px; display: flex; justify-content: center; }
+    .app { background: white; width: 100%; max-width: 400px; border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    h2 { color: #1e3a8a; text-align: center; margin-top: 0; }
+    input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 8px; border: 1px solid #cbd5e1; box-sizing: border-box; font-size: 16px; }
+    button { background: #2563eb; color: white; border: none; font-weight: bold; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .item { background: #eff6ff; padding: 12px; border-radius: 8px; margin-top: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .del { background: #ef4444; width: auto; padding: 6px 12px; margin: 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h2>💊 Recordatorio de Pastillas</h2>
+    <input type="text" id="med" placeholder="Nombre del medicamento">
+    <input type="time" id="hora">
+    <button onclick="agregar()">+ Agregar Recordatorio</button>
+    <div id="lista"></div>
+  </div>
+  <script>
+    let datos = JSON.parse(localStorage.getItem('pastillas') || '[]');
+    function mostrar() {
+      const lista = document.getElementById('lista');
+      lista.innerHTML = '';
+      datos.forEach((p, i) => {
+        lista.innerHTML += `<div class="item"><div><strong>${p.med}</strong><br><small>⏰ ${p.hora}</small></div><button class="del" onclick="borrar(${i})">Listo</button></div>`;
+      });
+    }
+    function agregar() {
+      const med = document.getElementById('med').value;
+      const hora = document.getElementById('hora').value;
+      if (!med || !hora) return alert('Escribe el nombre y la hora');
+      datos.push({ med, hora });
+      localStorage.setItem('pastillas', JSON.stringify(datos));
+      document.getElementById('med').value = '';
+      mostrar();
+    }
+    function borrar(i) {
+      datos.splice(i, 1);
+      localStorage.setItem('pastillas', JSON.stringify(datos));
+      mostrar();
+    }
+    mostrar();
+  </script>
+</body>
+</html>
